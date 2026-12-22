@@ -1,0 +1,36 @@
+diff --git a/LibCpp2IL/Metadata/Il2CppGlobalMetadataHeader.cs b/LibCpp2IL/Metadata/Il2CppGlobalMetadataHeader.cs
+index c41d3e9..70b6f68 100644
+--- a/LibCpp2IL/Metadata/Il2CppGlobalMetadataHeader.cs
++++ b/LibCpp2IL/Metadata/Il2CppGlobalMetadataHeader.cs
+@@ -104,7 +104,7 @@ public class Il2CppGlobalMetadataHeader : ReadableClass
+ 
+         if (IsAtLeast(104f))
+             typeInlineArrays = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+-        if (IsAtLeast(112))
++        if (IsAtLeast(112) && !Il2CppMetadata.Beta111)
+             typeExplicitSizes = reader.ReadReadableHereNoLock<Il2CppGlobalMetadataSectionHeader>();
+ 
+         if (IsAtMost(24.15f))
+diff --git a/LibCpp2IL/Metadata/Il2CppMetadata.cs b/LibCpp2IL/Metadata/Il2CppMetadata.cs
+index ac4339e..59384cd 100644
+--- a/LibCpp2IL/Metadata/Il2CppMetadata.cs
++++ b/LibCpp2IL/Metadata/Il2CppMetadata.cs
+@@ -95,6 +95,8 @@ public class Il2CppMetadata : ClassReadingBinaryReader
+         };
+     }
+ 
++    internal static bool Beta111;
++
+     public static Il2CppMetadata ReadFrom(byte[] bytes, UnityVersion unityVersion)
+     {
+         if (!HasMetadataHeader(bytes))
+@@ -218,6 +220,9 @@ public class Il2CppMetadata : ClassReadingBinaryReader
+             //  - moves method return type and parameter count, and parameter types, into a new methodSigs blob referenced by the method's methodSigOffset
+             //  - adds typeExplicitSizes, generatedMethodTypeInfos and generatedMethodTokens sections. Methods injected by IL2CPP go after all original methods and carry stored tokens
+             actualVersion = version;
++            //PATCH: Unity 6000.7.0b7 writes v111 = v112 layout without typeExplicitSizes
++            Beta111 = version == 111;
++            if (Beta111) actualVersion = 112;
+         }
+ 
+         LibLogger.InfoNewline($"\tUsing actual IL2CPP Metadata version {actualVersion}");

@@ -35,5 +35,7 @@ foreach ($d in 'plugins','config') {
     New-Item $to -ItemType Directory -Force | Out-Null
     Copy-Item "$($src.FullName)\$d\*" $to -Recurse -Force
 }
+# DLL Cpp2IL recentes : be.794 ne lit pas les metadonnees v111 du jeu
+Copy-Item "$($src.FullName)\bepinex-core-fix\*.dll" (Join-Path $game 'BepInEx\core') -Force
 Remove-Item $tmp -Recurse -Force
 Write-Host "`nTermine. Le PREMIER lancement du jeu est long (plusieurs minutes, ecran noir possible) : BepInEx prepare les mods. Ne pas le fermer." -ForegroundColor Green
